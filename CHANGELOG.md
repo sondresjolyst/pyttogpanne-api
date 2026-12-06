@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.3.6](https://github.com/sondresjolyst/pyttogpanne-api/compare/v1.3.5...v1.3.6) (2026-12-06)
+
+
+### Dependencies
+
+* **docker:** update mcr.microsoft.com/dotnet/aspnet from bc0d665 to ca396ec ([182a5d7](https://github.com/sondresjolyst/pyttogpanne-api/commit/182a5d7e1adb10e949677077de4c1b4ca5fc7e87))
+* **docker:** update mcr.microsoft.com/dotnet/aspnet from ca396ec to 529e320 ([8b9c6af](https://github.com/sondresjolyst/pyttogpanne-api/commit/8b9c6af10a30d9a9201bfcd03bbfc8af7a7ca816))
+* **docker:** update mcr.microsoft.com/dotnet/sdk from 2794448 to df45bb8 ([8b9c6af](https://github.com/sondresjolyst/pyttogpanne-api/commit/8b9c6af10a30d9a9201bfcd03bbfc8af7a7ca816))
+* **docker:** update mcr.microsoft.com/dotnet/sdk from 65f3c7c to 2794448 ([182a5d7](https://github.com/sondresjolyst/pyttogpanne-api/commit/182a5d7e1adb10e949677077de4c1b4ca5fc7e87))
+* **nuget:** update SjolystInnovation.AppKit.Auth from 2.0.0 to 2.1.0 ([cd5278d](https://github.com/sondresjolyst/pyttogpanne-api/commit/cd5278d30179259d591dbe16ebbc11f8efa158eb))
+
 ## [1.3.5](https://github.com/sondresjolyst/pyttogpanne-api/compare/v1.3.4...v1.3.5) (2026-11-22)
 
 
