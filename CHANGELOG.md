@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.3.7](https://github.com/sondresjolyst/pyttogpanne-api/compare/v1.3.6...v1.3.7) (2026-12-13)
+
+
+### Dependencies
+
+* **docker:** update mcr.microsoft.com/dotnet/aspnet from 529e320 to ec42ae2 ([97b1520](https://github.com/sondresjolyst/pyttogpanne-api/commit/97b1520312ff3089a84e1672ac3fda3a63b8ce7b))
+* **docker:** update mcr.microsoft.com/dotnet/sdk from df45bb8 to 6a14ece ([97b1520](https://github.com/sondresjolyst/pyttogpanne-api/commit/97b1520312ff3089a84e1672ac3fda3a63b8ce7b))
+* **nuget:** update microsoft packages to 11.0.1 ([#112](https://github.com/sondresjolyst/pyttogpanne-api/issues/112)) ([9d04714](https://github.com/sondresjolyst/pyttogpanne-api/commit/9d0471415b4255c4e770c0a230d09a9033c53302))
+* **nuget:** update Serilog.AspNetCore from 11.0.0 to 11.0.1 ([0b4d82f](https://github.com/sondresjolyst/pyttogpanne-api/commit/0b4d82f0e9e7f7bc8b5f22c4a4f64d627418d40e))
+* **nuget:** update Serilog.Sinks.Console from 6.1.1 to 6.1.2 ([0b4d82f](https://github.com/sondresjolyst/pyttogpanne-api/commit/0b4d82f0e9e7f7bc8b5f22c4a4f64d627418d40e))
+* **nuget:** update xunit.v3 from 4.0.3 to 4.0.4 ([0b4d82f](https://github.com/sondresjolyst/pyttogpanne-api/commit/0b4d82f0e9e7f7bc8b5f22c4a4f64d627418d40e))
+
 ## [1.3.6](https://github.com/sondresjolyst/pyttogpanne-api/compare/v1.3.5...v1.3.6) (2026-12-06)
 
 
