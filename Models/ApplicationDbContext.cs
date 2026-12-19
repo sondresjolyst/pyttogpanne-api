@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using SjolystInnovation.AppKit.SiteSettings;
+using pyttogpanne_api.Models.About;
 using pyttogpanne_api.Models.Admin;
 using pyttogpanne_api.Models.Recipes;
 using SjolystInnovation.AppKit.Auth;
@@ -27,6 +28,9 @@ namespace pyttogpanne_api.Models
         public DbSet<GearItem> GearItems { get; set; }
         public DbSet<GearImage> GearImages { get; set; }
         public DbSet<DeletedRecipe> DeletedRecipes { get; set; }
+        public DbSet<AboutPage> AboutPages { get; set; }
+        public DbSet<AboutSection> AboutSections { get; set; }
+        public DbSet<AboutLink> AboutLinks { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -130,6 +134,16 @@ namespace pyttogpanne_api.Models
                 .HasOne(i => i.ContentImage)
                 .WithMany()
                 .HasForeignKey(i => i.ContentImageId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<AboutPage>()
+                .Property(p => p.Id)
+                .ValueGeneratedNever();
+
+            modelBuilder.Entity<AboutLink>()
+                .HasOne(l => l.AboutSection)
+                .WithMany(s => s.Links)
+                .HasForeignKey(l => l.AboutSectionId)
                 .OnDelete(DeleteBehavior.Cascade);
         }
     }
