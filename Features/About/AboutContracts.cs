@@ -1,0 +1,83 @@
+using FluentValidation;
+using pyttogpanne_api.Helpers;
+
+namespace pyttogpanne_api.Features.About
+{
+    public class AboutLinkInput
+    {
+        public string Label { get; set; } = string.Empty;
+        public string Url { get; set; } = string.Empty;
+    }
+
+    public class AboutSectionInput
+    {
+        public string? Title { get; set; }
+        public string? BodyMarkdown { get; set; }
+        public List<AboutLinkInput> Links { get; set; } = [];
+    }
+
+    public class AboutInput
+    {
+        public List<AboutSectionInput> Sections { get; set; } = [];
+    }
+
+    public class AboutValidator : AbstractValidator<AboutInput>
+    {
+        public const int MaxSections = 20;
+        public const int MaxLinks = 10;
+
+        public AboutValidator()
+        {
+            RuleFor(x => x.Sections)
+                .Must(s => s.Count <= MaxSections)
+                .WithMessage("Maks 20 seksjoner");
+
+            RuleForEach(x => x.Sections).ChildRules(s =>
+            {
+                s.RuleFor(x => x.Title)
+                    .MaximumLength(100).WithMessage("Tittelen kan ha maks 100 tegn");
+                s.RuleFor(x => x.BodyMarkdown)
+                    .MaximumLength(4000).WithMessage("Teksten kan ha maks 4000 tegn")
+                    .Must(b => HttpsUrl.MarkdownLinkTargets(b).All(t => HttpsUrl.TryNormalize(t, out _)))
+                    .WithMessage("Teksten kan bare ha lenker som starter med https://");
+                s.RuleFor(x => x.Links)
+                    .Must(l => l.Count <= MaxLinks)
+                    .WithMessage("Maks 10 knapper per seksjon");
+                s.RuleFor(x => x)
+                    .Must(x => Text.Trimmed(x.Title) != null || Text.Trimmed(x.BodyMarkdown) != null || x.Links.Count > 0)
+                    .WithMessage("Seksjonen trenger en tittel, tekst eller minst én knapp");
+                s.RuleForEach(x => x.Links).ChildRules(l =>
+                {
+                    l.RuleFor(x => x.Label)
+                        .NotEmpty().WithMessage("Knappeteksten må fylles ut")
+                        .MaximumLength(60).WithMessage("Knappeteksten kan ha maks 60 tegn");
+                    l.RuleFor(x => x.Url)
+                        .NotEmpty().WithMessage("Lenken må fylles ut")
+                        .MaximumLength(500).WithMessage("Lenken kan ha maks 500 tegn")
+                        .Must(u => HttpsUrl.TryNormalize(u, out _))
+                        .WithMessage("Lenken må starte med https://");
+                });
+            });
+        }
+    }
+
+    public class AboutLinkDto
+    {
+        public int Id { get; set; }
+        public string Label { get; set; } = string.Empty;
+        public string Url { get; set; } = string.Empty;
+    }
+
+    public class AboutSectionDto
+    {
+        public int Id { get; set; }
+        public string? Title { get; set; }
+        public string? BodyMarkdown { get; set; }
+        public List<AboutLinkDto> Links { get; set; } = [];
+    }
+
+    public class AboutDto
+    {
+        public List<AboutSectionDto> Sections { get; set; } = [];
+    }
+}
