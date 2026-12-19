@@ -19,6 +19,7 @@ namespace pyttogpanne_api.Features.About
 
     public class AboutInput
     {
+        public string? Intro { get; set; }
         public List<AboutSectionInput> Sections { get; set; } = [];
     }
 
@@ -29,6 +30,10 @@ namespace pyttogpanne_api.Features.About
 
         public AboutValidator()
         {
+            RuleFor(x => x.Intro)
+                .Must(i => Text.Trimmed(i) == null || Text.Trimmed(i)!.Length <= 200)
+                .WithMessage("Introteksten kan ha maks 200 tegn");
+
             RuleFor(x => x.Sections)
                 .Cascade(CascadeMode.Stop)
                 .NotNull().WithMessage("Seksjoner mangler")
@@ -38,8 +43,9 @@ namespace pyttogpanne_api.Features.About
                 .NotNull().WithMessage("Seksjonen mangler")
                 .ChildRules(s =>
             {
-                s.RuleFor(x => x.Title).Cascade(CascadeMode.Stop)
-                    .MaximumLength(100).WithMessage("Tittelen kan ha maks 100 tegn");
+                s.RuleFor(x => x.Title)
+                    .Must(t => Text.Trimmed(t) == null || Text.Trimmed(t)!.Length <= 100)
+                    .WithMessage("Tittelen kan ha maks 100 tegn");
                 s.RuleFor(x => x.BodyMarkdown).Cascade(CascadeMode.Stop)
                     .MaximumLength(4000).WithMessage("Teksten kan ha maks 4000 tegn")
                     .Custom((body, ctx) =>
@@ -95,6 +101,7 @@ namespace pyttogpanne_api.Features.About
 
     public class AboutDto
     {
+        public string? Intro { get; set; }
         public List<AboutSectionDto> Sections { get; set; } = [];
     }
 }

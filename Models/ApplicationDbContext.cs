@@ -28,6 +28,7 @@ namespace pyttogpanne_api.Models
         public DbSet<GearItem> GearItems { get; set; }
         public DbSet<GearImage> GearImages { get; set; }
         public DbSet<DeletedRecipe> DeletedRecipes { get; set; }
+        public DbSet<AboutPage> AboutPages { get; set; }
         public DbSet<AboutSection> AboutSections { get; set; }
         public DbSet<AboutLink> AboutLinks { get; set; }
 
@@ -134,6 +135,10 @@ namespace pyttogpanne_api.Models
                 .WithMany()
                 .HasForeignKey(i => i.ContentImageId)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<AboutPage>()
+                .Property(p => p.Id)
+                .ValueGeneratedNever();
 
             modelBuilder.Entity<AboutLink>()
                 .HasOne(l => l.AboutSection)

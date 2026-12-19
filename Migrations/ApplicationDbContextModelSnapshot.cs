@@ -16,7 +16,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261219164058_AboutPage";
+    public override string LastMigrationId => "20261219172043_AboutPage";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -371,6 +371,20 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("AboutSectionId");
 
                 b.ToTable("AboutLinks");
+            });
+
+        modelBuilder.Entity("pyttogpanne_api.Models.About.AboutPage", b =>
+            {
+                b.Property<int>("Id")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Intro")
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.HasKey("Id");
+
+                b.ToTable("AboutPages");
             });
 
         modelBuilder.Entity("pyttogpanne_api.Models.About.AboutSection", b =>

@@ -10,6 +10,8 @@ namespace pyttogpanne_api.Features.About
     /// <summary>The editable About screen: public read, admin replaces the whole list.</summary>
     public static class AboutEndpoints
     {
+        private const int PageId = 1;
+
         public static async Task<IResult> Get(ApplicationDbContext db, CancellationToken ct)
         {
             var sections = await db.AboutSections.AsNoTracking()
@@ -17,7 +19,9 @@ namespace pyttogpanne_api.Features.About
                 .OrderBy(s => s.SortOrder)
                 .ToListAsync(ct);
 
-            return TypedResults.Ok(ToDto(sections));
+            var intro = await db.AboutPages.AsNoTracking().Where(p => p.Id == PageId).Select(p => p.Intro).FirstOrDefaultAsync(ct);
+
+            return TypedResults.Ok(ToDto(intro, sections));
         }
 
         public static async Task<IResult> Put(AboutInput dto, ApplicationDbContext db, CancellationToken ct)
@@ -39,13 +43,22 @@ namespace pyttogpanne_api.Features.About
             }).ToList();
 
             db.AboutSections.AddRange(sections);
+
+            var intro = Text.Trimmed(dto.Intro);
+            var page = await db.AboutPages.FirstOrDefaultAsync(p => p.Id == PageId, ct);
+            if (page == null)
+                db.AboutPages.Add(new AboutPage { Id = PageId, Intro = intro });
+            else
+                page.Intro = intro;
+
             await db.SaveChangesAsync(ct);
 
-            return TypedResults.Ok(ToDto(sections));
+            return TypedResults.Ok(ToDto(intro, sections));
         }
 
-        private static AboutDto ToDto(IEnumerable<AboutSection> sections) => new()
+        private static AboutDto ToDto(string? intro, IEnumerable<AboutSection> sections) => new()
         {
+            Intro = intro,
             Sections = sections.OrderBy(s => s.SortOrder).Select(s => new AboutSectionDto
             {
                 Id = s.Id,

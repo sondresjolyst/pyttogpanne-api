@@ -27,6 +27,73 @@ public class AboutSlicesTests : TestBase
     private static AboutDto Body(IResult result) => Assert.IsType<Ok<AboutDto>>(result).Value!;
 
     [Fact]
+    public async Task Get_returns_intro_and_null_when_row_is_missing()
+    {
+        using var db = CreateDbContext();
+        var ct = TestContext.Current.CancellationToken;
+        Assert.Null(Body(await AboutEndpoints.Get(db, ct)).Intro);
+
+        db.AboutPages.Add(new AboutPage { Id = 1, Intro = "Hei" });
+        await db.SaveChangesAsync(ct);
+        Assert.Equal("Hei", Body(await AboutEndpoints.Get(db, ct)).Intro);
+    }
+
+    [Fact]
+    public async Task Put_stores_trimmed_intro_and_updates_it_later()
+    {
+        using var db = CreateDbContext();
+        var ct = TestContext.Current.CancellationToken;
+
+        var first = Body(await AboutEndpoints.Put(new AboutInput { Intro = "  Hei  " }, db, ct));
+        Assert.Equal("Hei", first.Intro);
+        await AboutEndpoints.Put(new AboutInput { Intro = "Nytt" }, db, ct);
+
+        Assert.Equal("Nytt", Body(await AboutEndpoints.Get(db, ct)).Intro);
+        Assert.Equal(1, await db.AboutPages.CountAsync(ct));
+    }
+
+    [Theory]
+    [InlineData("   ")]
+    [InlineData(null)]
+    public async Task Put_stores_blank_intro_as_null(string? intro)
+    {
+        using var db = CreateDbContext();
+        var ct = TestContext.Current.CancellationToken;
+        db.AboutPages.Add(new AboutPage { Id = 1, Intro = "Gammel" });
+        await db.SaveChangesAsync(ct);
+
+        var dto = Body(await AboutEndpoints.Put(new AboutInput { Intro = intro }, db, ct));
+
+        Assert.Null(dto.Intro);
+        Assert.Null((await db.AboutPages.SingleAsync(ct)).Intro);
+    }
+
+    [Fact]
+    public void Long_intro_fails_with_norwegian_message()
+    {
+        var input = Valid();
+        input.Intro = new string('a', 201);
+        var result = new AboutValidator().Validate(input);
+        Assert.Contains(result.Errors, e => e.PropertyName == "Intro" && e.ErrorMessage == "Introteksten kan ha maks 200 tegn");
+    }
+
+    [Fact]
+    public void Intro_length_is_checked_after_trimming()
+    {
+        var input = Valid();
+        input.Intro = "  " + new string('a', 200) + "  ";
+        Assert.True(new AboutValidator().Validate(input).IsValid);
+    }
+
+    [Fact]
+    public void Title_length_is_checked_after_trimming()
+    {
+        var input = Valid();
+        input.Sections[0].Title = " " + new string('a', 100) + " ";
+        Assert.True(new AboutValidator().Validate(input).IsValid);
+    }
+
+    [Fact]
     public async Task Get_returns_sections_and_links_in_order()
     {
         using var db = CreateDbContext();

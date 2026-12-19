@@ -12,7 +12,7 @@ using pyttogpanne_api.Models;
 namespace pyttogpanne_api.Migrations;
 
 [DbContext(typeof(ApplicationDbContext))]
-[Migration("20261219164058_AboutPage")]
+[Migration("20261219172043_AboutPage")]
 partial class AboutPage
 {
     /// <inheritdoc />
@@ -369,6 +369,20 @@ partial class AboutPage
                 b.HasIndex("AboutSectionId");
 
                 b.ToTable("AboutLinks");
+            });
+
+        modelBuilder.Entity("pyttogpanne_api.Models.About.AboutPage", b =>
+            {
+                b.Property<int>("Id")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Intro")
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.HasKey("Id");
+
+                b.ToTable("AboutPages");
             });
 
         modelBuilder.Entity("pyttogpanne_api.Models.About.AboutSection", b =>

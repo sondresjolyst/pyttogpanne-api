@@ -12,6 +12,18 @@ public partial class AboutPage : Migration
     protected override void Up(MigrationBuilder migrationBuilder)
     {
         migrationBuilder.CreateTable(
+            name: "AboutPages",
+            columns: table => new
+            {
+                Id = table.Column<int>(type: "integer", nullable: false),
+                Intro = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: true)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_AboutPages", x => x.Id);
+            });
+
+        migrationBuilder.CreateTable(
             name: "AboutSections",
             columns: table => new
             {
@@ -54,9 +66,14 @@ public partial class AboutPage : Migration
             column: "AboutSectionId");
 
         migrationBuilder.InsertData(
+            table: "AboutPages",
+            columns: ["Id", "Intro"],
+            values: [1, "Turmat laget i én panne."]);
+
+        migrationBuilder.InsertData(
             table: "AboutSections",
             columns: ["Id", "SortOrder", "Title", "BodyMarkdown"],
-            values: [1, 0, null, "Turmat laget i én panne."]);
+            values: [1, 0, null, null]);
 
         migrationBuilder.InsertData(
             table: "AboutLinks",
@@ -73,6 +90,9 @@ public partial class AboutPage : Migration
     {
         migrationBuilder.DropTable(
             name: "AboutLinks");
+
+        migrationBuilder.DropTable(
+            name: "AboutPages");
 
         migrationBuilder.DropTable(
             name: "AboutSections");
