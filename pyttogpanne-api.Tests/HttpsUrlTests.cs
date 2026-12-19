@@ -27,4 +27,21 @@ public class HttpsUrlTests
     [Fact]
     public void Finds_markdown_link_targets() =>
         Assert.Equal(["https://a.no", "/no/terms"], HttpsUrl.MarkdownLinkTargets("Se [a](https://a.no) og [vilkår](/no/terms)."));
+
+    [Theory]
+    [InlineData("[a](http://x \"t\")", "http://x")]
+    [InlineData("[a]( http://x )", "http://x")]
+    [InlineData("[](http://x)", "http://x")]
+    [InlineData("[a](<http://x>)", "http://x")]
+    [InlineData("Se <http://x> her", "http://x")]
+    [InlineData("Se <javascript:alert(1)> her", "javascript:alert(1)")]
+    [InlineData("Tekst\n[1]: http://x\nmer", "http://x")]
+    [InlineData("[1]: <http://x> \"tittel\"", "http://x")]
+    public void Finds_every_link_form(string markdown, string expected) =>
+        Assert.Equal([expected], HttpsUrl.MarkdownLinkTargets(markdown));
+
+    [Theory]
+    [InlineData("Bare http://x i teksten")]
+    [InlineData("Ingen lenker her")]
+    public void Ignores_bare_text(string markdown) => Assert.Empty(HttpsUrl.MarkdownLinkTargets(markdown));
 }

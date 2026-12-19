@@ -29,10 +29,13 @@ namespace pyttogpanne_api.Features.About
         public AboutValidator()
         {
             RuleFor(x => x.Sections)
-                .Must(s => s.Count <= MaxSections)
-                .WithMessage("Maks 20 seksjoner");
+                .Cascade(CascadeMode.Stop)
+                .NotNull().WithMessage("Seksjoner mangler")
+                .Must(s => s.Count <= MaxSections).WithMessage("Maks 20 seksjoner");
 
-            RuleForEach(x => x.Sections).ChildRules(s =>
+            RuleForEach(x => x.Sections).Cascade(CascadeMode.Stop)
+                .NotNull().WithMessage("Seksjonen mangler")
+                .ChildRules(s =>
             {
                 s.RuleFor(x => x.Title)
                     .MaximumLength(100).WithMessage("Tittelen kan ha maks 100 tegn");
@@ -41,21 +44,24 @@ namespace pyttogpanne_api.Features.About
                     .Must(b => HttpsUrl.MarkdownLinkTargets(b).All(t => HttpsUrl.TryNormalize(t, out _)))
                     .WithMessage("Teksten kan bare ha lenker som starter med https://");
                 s.RuleFor(x => x.Links)
-                    .Must(l => l.Count <= MaxLinks)
-                    .WithMessage("Maks 10 knapper per seksjon");
+                    .Cascade(CascadeMode.Stop)
+                    .NotNull().WithMessage("Knapper mangler")
+                    .Must(l => l.Count <= MaxLinks).WithMessage("Maks 10 knapper per seksjon");
                 s.RuleFor(x => x)
-                    .Must(x => Text.Trimmed(x.Title) != null || Text.Trimmed(x.BodyMarkdown) != null || x.Links.Count > 0)
+                    .Must(x => Text.Trimmed(x.Title) != null || Text.Trimmed(x.BodyMarkdown) != null || (x.Links?.Count ?? 0) > 0)
                     .WithMessage("Seksjonen trenger en tittel, tekst eller minst én knapp");
-                s.RuleForEach(x => x.Links).ChildRules(l =>
+                s.RuleForEach(x => x.Links).Cascade(CascadeMode.Stop)
+                    .NotNull().WithMessage("Knappen mangler")
+                    .ChildRules(l =>
                 {
                     l.RuleFor(x => x.Label)
                         .NotEmpty().WithMessage("Knappeteksten må fylles ut")
-                        .MaximumLength(60).WithMessage("Knappeteksten kan ha maks 60 tegn");
+                        .Must(v => v.Trim().Length <= 60).WithMessage("Knappeteksten kan ha maks 60 tegn");
                     l.RuleFor(x => x.Url)
+                        .Cascade(CascadeMode.Stop)
                         .NotEmpty().WithMessage("Lenken må fylles ut")
-                        .MaximumLength(500).WithMessage("Lenken kan ha maks 500 tegn")
-                        .Must(u => HttpsUrl.TryNormalize(u, out _))
-                        .WithMessage("Lenken må starte med https://");
+                        .Must(u => HttpsUrl.TryNormalize(u, out _)).WithMessage("Lenken må starte med https://")
+                        .Must(u => HttpsUrl.TryNormalize(u, out var n) && n.Length <= 500).WithMessage("Lenken er for lang");
                 });
             });
         }

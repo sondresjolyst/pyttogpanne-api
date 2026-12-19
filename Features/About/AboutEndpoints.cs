@@ -32,7 +32,8 @@ namespace pyttogpanne_api.Features.About
                 BodyMarkdown = Text.Trimmed(s.BodyMarkdown),
                 Links = s.Links.Select((l, j) =>
                 {
-                    HttpsUrl.TryNormalize(l.Url, out var url);
+                    if (!HttpsUrl.TryNormalize(l.Url, out var url))
+                        throw new InvalidOperationException("Link url was not validated.");
                     return new AboutLink { SortOrder = j, Label = l.Label.Trim(), Url = url };
                 }).ToList()
             }).ToList();

@@ -5,8 +5,14 @@ namespace pyttogpanne_api.Helpers
     /// <summary>Only https links are allowed in the about page, on buttons and in text.</summary>
     public static partial class HttpsUrl
     {
-        [GeneratedRegex(@"\[([^\]]+)\]\(([^)\s]+)\)")]
-        private static partial Regex MarkdownLink();
+        [GeneratedRegex(@"\[[^\]]*\]\(\s*<?([^)\s>]+)>?[^)]*\)")]
+        private static partial Regex InlineLink();
+
+        [GeneratedRegex(@"<([a-zA-Z][a-zA-Z0-9+.-]*:[^>\s]*)>")]
+        private static partial Regex AutoLink();
+
+        [GeneratedRegex(@"^[ \t]*\[[^\]]+\]:[ \t]*<?([^\s>]+)>?(?:[ \t]+.*)?$", RegexOptions.Multiline)]
+        private static partial Regex ReferenceDefinition();
 
         /// <summary>Trims and checks the value. On success the normalized absolute URI is returned.</summary>
         public static bool TryNormalize(string? value, out string normalized)
@@ -22,12 +28,17 @@ namespace pyttogpanne_api.Helpers
             return true;
         }
 
-        /// <summary>The target of every Markdown link in the text, in order.</summary>
+        /// <summary>The target of every Markdown link in the text: inline links, autolinks and reference definitions.</summary>
         public static IEnumerable<string> MarkdownLinkTargets(string? markdown)
         {
             if (string.IsNullOrEmpty(markdown)) yield break;
-            foreach (Match match in MarkdownLink().Matches(markdown))
-                yield return match.Groups[2].Value;
+
+            var found = new[] { InlineLink(), AutoLink(), ReferenceDefinition() }
+                .SelectMany(r => r.Matches(markdown).Select(m => m.Groups[1].Value))
+                .Distinct();
+
+            foreach (var target in found)
+                yield return target;
         }
     }
 }

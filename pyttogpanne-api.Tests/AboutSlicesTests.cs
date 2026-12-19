@@ -125,6 +125,83 @@ public class AboutSlicesTests : TestBase
         AssertFails(input, "Sections[0].BodyMarkdown");
     }
 
+    [Theory]
+    [InlineData("[a](http://x \"t\")")]
+    [InlineData("[](http://x)")]
+    [InlineData("<javascript:x>")]
+    [InlineData("[1]: http://x")]
+    public void Other_link_forms_with_bad_targets_fail(string markdown)
+    {
+        var input = Valid();
+        input.Sections[0].BodyMarkdown = markdown;
+        AssertFails(input, "Sections[0].BodyMarkdown");
+    }
+
+    [Fact]
+    public void Bare_http_text_passes()
+    {
+        var input = Valid();
+        input.Sections[0].BodyMarkdown = "Se http://x";
+        Assert.True(new AboutValidator().Validate(input).IsValid);
+    }
+
+    [Fact]
+    public void Url_that_grows_past_500_when_normalized_fails()
+    {
+        var input = Valid();
+        input.Sections[0].Links = [new AboutLinkInput { Label = "x", Url = "https://a.no/" + new string('æ', 400) }];
+        var result = new AboutValidator().Validate(input);
+        Assert.Contains(result.Errors, e => e.PropertyName == "Sections[0].Links[0].Url" && e.ErrorMessage == "Lenken er for lang");
+    }
+
+    [Fact]
+    public void Label_length_is_checked_after_trimming()
+    {
+        var input = Valid();
+        input.Sections[0].Links = [new AboutLinkInput { Label = " " + new string('a', 60) + " ", Url = "https://a.no" }];
+        Assert.True(new AboutValidator().Validate(input).IsValid);
+    }
+
+    [Fact]
+    public void Null_sections_fail_without_throwing()
+    {
+        var result = new AboutValidator().Validate(new AboutInput { Sections = null! });
+        Assert.Contains(result.Errors, e => e.PropertyName == "Sections" && e.ErrorMessage == "Seksjoner mangler");
+    }
+
+    [Fact]
+    public void Null_section_item_fails_without_throwing()
+    {
+        var result = new AboutValidator().Validate(new AboutInput { Sections = [null!] });
+        Assert.Contains(result.Errors, e => e.PropertyName == "Sections[0]");
+    }
+
+    [Fact]
+    public void Null_links_fail_without_throwing()
+    {
+        var input = Valid();
+        input.Sections[0].Links = null!;
+        var result = new AboutValidator().Validate(input);
+        Assert.Contains(result.Errors, e => e.PropertyName == "Sections[0].Links" && e.ErrorMessage == "Knapper mangler");
+    }
+
+    [Fact]
+    public void Null_link_item_fails_without_throwing()
+    {
+        var input = Valid();
+        input.Sections[0].Links = [null!];
+        var result = new AboutValidator().Validate(input);
+        Assert.Contains(result.Errors, e => e.PropertyName == "Sections[0].Links[0]");
+    }
+
+    [Fact]
+    public async Task Put_throws_when_an_invalid_url_gets_past_validation()
+    {
+        using var db = CreateDbContext();
+        var input = new AboutInput { Sections = [new AboutSectionInput { Links = [new AboutLinkInput { Label = "x", Url = "http://a.no" }] }] };
+        await Assert.ThrowsAsync<InvalidOperationException>(() => AboutEndpoints.Put(input, db, TestContext.Current.CancellationToken));
+    }
+
     [Fact]
     public void Empty_section_fails()
     {
