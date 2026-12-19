@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.0](https://github.com/sondresjolyst/pyttogpanne-api/compare/v1.3.7...v1.4.0) (2026-12-19)
+
+
+### Features
+
+* **about:** add editable about page endpoints ([#113](https://github.com/sondresjolyst/pyttogpanne-api/issues/113)) ([444d368](https://github.com/sondresjolyst/pyttogpanne-api/commit/444d3683a8348b50e4002e808cbdb5a87b9925fa))
+
 ## [1.3.7](https://github.com/sondresjolyst/pyttogpanne-api/compare/v1.3.6...v1.3.7) (2026-12-13)
 
 
