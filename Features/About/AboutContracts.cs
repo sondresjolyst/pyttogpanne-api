@@ -1,4 +1,5 @@
 using FluentValidation;
+using System.Text.RegularExpressions;
 using pyttogpanne_api.Helpers;
 
 namespace pyttogpanne_api.Features.About
@@ -37,12 +38,22 @@ namespace pyttogpanne_api.Features.About
                 .NotNull().WithMessage("Seksjonen mangler")
                 .ChildRules(s =>
             {
-                s.RuleFor(x => x.Title)
+                s.RuleFor(x => x.Title).Cascade(CascadeMode.Stop)
                     .MaximumLength(100).WithMessage("Tittelen kan ha maks 100 tegn");
-                s.RuleFor(x => x.BodyMarkdown)
+                s.RuleFor(x => x.BodyMarkdown).Cascade(CascadeMode.Stop)
                     .MaximumLength(4000).WithMessage("Teksten kan ha maks 4000 tegn")
-                    .Must(b => HttpsUrl.MarkdownLinkTargets(b).All(t => HttpsUrl.TryNormalize(t, out _)))
-                    .WithMessage("Teksten kan bare ha lenker som starter med https://");
+                    .Custom((body, ctx) =>
+                    {
+                        try
+                        {
+                            if (!HttpsUrl.MarkdownLinkTargets(body).All(t => HttpsUrl.TryNormalize(t, out _)))
+                                ctx.AddFailure("Teksten kan bare ha lenker som starter med https://");
+                        }
+                        catch (RegexMatchTimeoutException)
+                        {
+                            ctx.AddFailure("Teksten kunne ikke sjekkes");
+                        }
+                    });
                 s.RuleFor(x => x.Links)
                     .Cascade(CascadeMode.Stop)
                     .NotNull().WithMessage("Knapper mangler")
@@ -54,7 +65,7 @@ namespace pyttogpanne_api.Features.About
                     .NotNull().WithMessage("Knappen mangler")
                     .ChildRules(l =>
                 {
-                    l.RuleFor(x => x.Label)
+                    l.RuleFor(x => x.Label).Cascade(CascadeMode.Stop)
                         .NotEmpty().WithMessage("Knappeteksten må fylles ut")
                         .Must(v => v.Trim().Length <= 60).WithMessage("Knappeteksten kan ha maks 60 tegn");
                     l.RuleFor(x => x.Url)

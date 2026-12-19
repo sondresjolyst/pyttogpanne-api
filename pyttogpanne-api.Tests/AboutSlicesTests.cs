@@ -203,6 +203,55 @@ public class AboutSlicesTests : TestBase
     }
 
     [Fact]
+    public void Null_label_fails_without_throwing()
+    {
+        var input = Valid();
+        input.Sections[0].Links = [new AboutLinkInput { Label = null!, Url = "https://a.no" }];
+        AssertFails(input, "Sections[0].Links[0].Label");
+    }
+
+    [Fact]
+    public void Null_url_fails_without_throwing()
+    {
+        var input = Valid();
+        input.Sections[0].Links = [new AboutLinkInput { Label = "x", Url = null! }];
+        AssertFails(input, "Sections[0].Links[0].Url");
+    }
+
+    [Fact]
+    public void Nested_brackets_with_bad_target_fail()
+    {
+        var input = Valid();
+        input.Sections[0].BodyMarkdown = "[a [b]](javascript:x)";
+        AssertFails(input, "Sections[0].BodyMarkdown");
+    }
+
+    [Theory]
+    [InlineData("[](")]
+    [InlineData("[a](<")]
+    [InlineData("<a:")]
+    [InlineData("[1]: <")]
+    public void Adversarial_body_is_checked_quickly(string unit)
+    {
+        var input = Valid();
+        input.Sections[0].BodyMarkdown = string.Concat(Enumerable.Repeat(unit, 4000 / unit.Length));
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        new AboutValidator().Validate(input);
+        Assert.True(watch.ElapsedMilliseconds < 1000, $"took {watch.ElapsedMilliseconds} ms");
+    }
+
+    [Fact]
+    public void Body_over_4000_fails_before_the_link_check()
+    {
+        var input = Valid();
+        input.Sections[0].BodyMarkdown = string.Concat(Enumerable.Repeat("[](", 2000));
+        var result = new AboutValidator().Validate(input);
+        var errors = result.Errors.Where(e => e.PropertyName == "Sections[0].BodyMarkdown").ToList();
+        Assert.Single(errors);
+        Assert.Equal("Teksten kan ha maks 4000 tegn", errors[0].ErrorMessage);
+    }
+
+    [Fact]
     public void Empty_section_fails()
     {
         var input = new AboutInput { Sections = [new AboutSectionInput { Title = " ", BodyMarkdown = "" }] };
