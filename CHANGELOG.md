@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.4.1](https://github.com/sondresjolyst/pyttogpanne-api/compare/v1.4.0...v1.4.1) (2026-12-20)
+
+
+### Dependencies
+
+* **docker:** update mcr.microsoft.com/dotnet/aspnet from ec42ae2 to 5cc5fe8 ([38eca46](https://github.com/sondresjolyst/pyttogpanne-api/commit/38eca46f5c0f4a1d633f581670d138bc07a15398))
+* **docker:** update mcr.microsoft.com/dotnet/sdk from 6a14ece to 2a66030 ([38eca46](https://github.com/sondresjolyst/pyttogpanne-api/commit/38eca46f5c0f4a1d633f581670d138bc07a15398))
+
 ## [1.4.0](https://github.com/sondresjolyst/pyttogpanne-api/compare/v1.3.7...v1.4.0) (2026-12-19)
 
 
