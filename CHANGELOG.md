@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.2](https://github.com/sondresjolyst/pyttogpanne-api/compare/v1.4.1...v1.4.2) (2026-12-22)
+
+
+### Bug Fixes
+
+* **logging:** log ASP.NET request lines only at warning ([#118](https://github.com/sondresjolyst/pyttogpanne-api/issues/118)) ([4e7fdd3](https://github.com/sondresjolyst/pyttogpanne-api/commit/4e7fdd3886f00d56c9256b0745dc2b98a7b5631b))
+
 ## [1.4.1](https://github.com/sondresjolyst/pyttogpanne-api/compare/v1.4.0...v1.4.1) (2026-12-20)
 
 
