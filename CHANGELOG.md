@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.3](https://github.com/sondresjolyst/pyttogpanne-api/compare/v1.4.2...v1.4.3) (2026-12-24)
+
+
+### Bug Fixes
+
+* **deps:** update AppKit.Storage.Images to 2.0.4 ([#120](https://github.com/sondresjolyst/pyttogpanne-api/issues/120)) ([0549a90](https://github.com/sondresjolyst/pyttogpanne-api/commit/0549a90b85f37961e3222dbe9c57adcf91301042))
+
 ## [1.4.2](https://github.com/sondresjolyst/pyttogpanne-api/compare/v1.4.1...v1.4.2) (2026-12-22)
 
 
