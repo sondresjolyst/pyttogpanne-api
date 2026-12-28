@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.5.0](https://github.com/sondresjolyst/pyttogpanne-api/compare/v1.4.3...v1.5.0) (2026-12-28)
+
+
+### Features
+
+* **settings:** store the company country ([#127](https://github.com/sondresjolyst/pyttogpanne-api/issues/127)) ([374866f](https://github.com/sondresjolyst/pyttogpanne-api/commit/374866f032d26cf59cbf1cec3af4841fd883aece))
+
+
+### Dependencies
+
+* **docker:** update mcr.microsoft.com/dotnet/aspnet from 5cc5fe8 to 7307feb ([81fc064](https://github.com/sondresjolyst/pyttogpanne-api/commit/81fc06464ed45711515690e96cdb1c1fd00176e4))
+* **docker:** update mcr.microsoft.com/dotnet/sdk from 2a66030 to d50f6bd ([81fc064](https://github.com/sondresjolyst/pyttogpanne-api/commit/81fc06464ed45711515690e96cdb1c1fd00176e4))
+* **nuget:** update Mapster from 10.0.14 to 10.0.15 ([373d83a](https://github.com/sondresjolyst/pyttogpanne-api/commit/373d83a1d271ed4f79036706893cd69dfd5a99aa))
+* **nuget:** update Mapster.DependencyInjection from 10.0.14 to 10.0.15 ([373d83a](https://github.com/sondresjolyst/pyttogpanne-api/commit/373d83a1d271ed4f79036706893cd69dfd5a99aa))
+* **nuget:** update SjolystInnovation.AppKit.Auth from 2.2.0 to 2.2.1 ([d7a09ad](https://github.com/sondresjolyst/pyttogpanne-api/commit/d7a09ad310d3065e45a91d27d6bc353b71d6e452))
+* **nuget:** update SjolystInnovation.AppKit.SiteSettings from 2.1.0 to 2.2.0 ([d7a09ad](https://github.com/sondresjolyst/pyttogpanne-api/commit/d7a09ad310d3065e45a91d27d6bc353b71d6e452))
+
 ## [1.4.3](https://github.com/sondresjolyst/pyttogpanne-api/compare/v1.4.2...v1.4.3) (2026-12-24)
 
 
