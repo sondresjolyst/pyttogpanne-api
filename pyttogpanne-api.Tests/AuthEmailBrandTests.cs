@@ -56,8 +56,7 @@ public class AuthEmailBrandTests : TestBase
 
         var brand = await new AuthEmailBrand(db).GetBrandAsync(TestContext.Current.CancellationToken);
 
-        Assert.StartsWith("Gata 1", brand.Address);
-        Assert.EndsWith("Norway", brand.Address);
+        Assert.Equal("Gata 1, 0150 Oslo, Norway", brand.Address);
     }
 
     [Fact]
