@@ -40,4 +40,31 @@ public class AuthEmailBrandTests : TestBase
         Assert.Equal("", brand.OrgNumber);
         Assert.False(brand.VatRegistered);
     }
+
+    [Fact]
+    public async Task GetBrandAsync_PrintsTheCountryLastInTheAddress()
+    {
+        await using var db = CreateDbContext();
+        db.AppSettings.Add(new AppSettings
+        {
+            StreetAddress = "Gata 1",
+            PostalCode = "0150",
+            AddressLocality = "Oslo",
+            AddressCountry = "Norway",
+        });
+        await db.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        var brand = await new AuthEmailBrand(db).GetBrandAsync(TestContext.Current.CancellationToken);
+
+        Assert.StartsWith("Gata 1", brand.Address);
+        Assert.EndsWith("Norway", brand.Address);
+    }
+
+    [Fact]
+    public void FormattedAddress_WithoutCountry_KeepsTheAddressAsBefore()
+    {
+        var settings = new AppSettings { StreetAddress = "Gata 1", PostalCode = "0150", AddressLocality = "Oslo" };
+
+        Assert.Equal("Gata 1, 0150 Oslo", settings.FormattedAddress);
+    }
 }
