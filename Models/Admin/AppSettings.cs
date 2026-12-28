@@ -40,9 +40,13 @@ namespace pyttogpanne_api.Models.Admin
         [MaxLength(100)]
         public string AddressRegion { get; set; } = "";
 
+        /// <summary>Land. Optional, printed last in the address while set.</summary>
+        [MaxLength(100)]
+        public string AddressCountry { get; set; } = "";
+
         /// <summary>The address as one line, for display. Derived, never stored.</summary>
         [NotMapped]
-        public string FormattedAddress => PostalAddress.Format(StreetAddress, PostalCode, AddressLocality);
+        public string FormattedAddress => PostalAddress.Format(StreetAddress, PostalCode, AddressLocality, AddressCountry);
 
         [MaxLength(200)]
         public string PublicEmail { get; set; } = "";

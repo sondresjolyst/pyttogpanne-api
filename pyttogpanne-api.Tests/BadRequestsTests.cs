@@ -78,6 +78,19 @@ public class BadRequestsTests : IClassFixture<BadRequestsTests.ApiFactory>
     }
 
     [Fact]
+    public async Task Admin_SavedCountry_ComesBackFromGet()
+    {
+        var client = await SignedInAsync();
+        var body = ValidSettings.Replace("\"streetAddress\"", "\"addressCountry\":\"Norway\",\"streetAddress\"");
+
+        var put = await client.SendAsync(PutSettings(Encoding.UTF8.GetBytes(body)), TestContext.Current.CancellationToken);
+        put.EnsureSuccessStatusCode();
+        var get = await client.GetAsync("/api/settings", TestContext.Current.CancellationToken);
+
+        Assert.Contains("\"addressCountry\":\"Norway\"", await get.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
     public async Task Admin_EmailStatsForMoreThan90Days_Answers400()
     {
         var client = await SignedInAsync();
