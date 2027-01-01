@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.5.2](https://github.com/sondresjolyst/pyttogpanne-api/compare/v1.5.1...v1.5.2) (2027-01-01)
+
+
+### Bug Fixes
+
+* **deps:** update appkit hosting to 2.0.2 ([#134](https://github.com/sondresjolyst/pyttogpanne-api/issues/134)) ([fab302c](https://github.com/sondresjolyst/pyttogpanne-api/commit/fab302cf93b8fa978107918fa1b7ad37c616c901))
+* **seed:** seed settings and recipe categories under an advisory lock ([#130](https://github.com/sondresjolyst/pyttogpanne-api/issues/130)) ([a4a8fb9](https://github.com/sondresjolyst/pyttogpanne-api/commit/a4a8fb9fb36ee60b7e0f3b32b31b4a32bb91c5ce))
+
 ## [1.5.1](https://github.com/sondresjolyst/pyttogpanne-api/compare/v1.5.0...v1.5.1) (2026-12-29)
 
 
