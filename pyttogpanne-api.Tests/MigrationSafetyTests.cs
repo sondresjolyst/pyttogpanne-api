@@ -8,7 +8,19 @@ namespace pyttogpanne_api.Tests;
 
 public class MigrationSafetyTests
 {
-    private const string NewestBeforeRollingUpdates = "20261228104411_AddCompanyCountry";
+    // Every migration that shipped before deploys kept the old pod running. A migration not listed here
+    // is checked, even when a late branch gives it an older timestamp.
+    private static readonly HashSet<string> MigrationsBeforeRollingUpdates =
+    [
+        "20260918165549_InitialCreate",
+        "20260918213154_RecipePhotos",
+        "20260918213855_GearPhotos",
+        "20260919071648_AdvertisingDisclosure",
+        "20261015180307_MoveLegalPagesToAppKit",
+        "20261020141942_LegalPageRevisions",
+        "20261219172043_AboutPage",
+        "20261228104411_AddCompanyCountry",
+    ];
 
     // During a deploy the old pod still serves on the new schema, so a change it cannot read or write
     // breaks it. Such a change goes in two releases: expand first, then contract or backfill once no
@@ -24,23 +36,63 @@ public class MigrationSafetyTests
             .ToList();
 
     [Fact]
-    public void Scan_FindsTheBaselineMigration()
+    public void Scan_FindsEveryMigrationBeforeRollingUpdates()
     {
-        var ids = Migrations().Select(m => m.Id).ToList();
+        var ids = Migrations().Select(m => m.Id).ToHashSet();
 
-        Assert.NotEmpty(ids);
-        Assert.Contains(NewestBeforeRollingUpdates, ids);
+        Assert.NotEmpty(MigrationsBeforeRollingUpdates);
+        Assert.Subset(ids, MigrationsBeforeRollingUpdates);
     }
 
     [Fact]
     public void NewMigrations_KeepTheSchemaUsableForThePreviousRelease()
     {
         var offending = Migrations()
-            .Where(m => string.CompareOrdinal(m.Id, NewestBeforeRollingUpdates) > 0 && !AllowedContractMigrations.Contains(m.Id))
+            .Where(m => !MigrationsBeforeRollingUpdates.Contains(m.Id) && !AllowedContractMigrations.Contains(m.Id))
             .SelectMany(m => m.Migration.UpOperations.Where(Breaks).Select(op => $"{m.Id}: {op.GetType().Name}"))
             .ToList();
 
         Assert.Empty(offending);
+    }
+
+    public static TheoryData<string, MigrationOperation, bool> Cases() => new()
+    {
+        { "drop table", new DropTableOperation { Name = "T" }, true },
+        { "sql", new SqlOperation { Sql = "UPDATE t SET x = 1" }, true },
+        { "not null add without default", new AddColumnOperation { Name = "C", Table = "T", ClrType = typeof(string), IsNullable = false }, true },
+        { "not null add with default", new AddColumnOperation { Name = "C", Table = "T", ClrType = typeof(string), IsNullable = false, DefaultValue = "" }, false },
+        { "nullable add", new AddColumnOperation { Name = "C", Table = "T", ClrType = typeof(string), IsNullable = true }, false },
+        { "alter to not null", Alter(old => old.IsNullable = true, alter => alter.IsNullable = false), true },
+        { "alter removes default", Alter(old => old.DefaultValue = "", _ => { }), true },
+        { "alter removes default sql", Alter(old => old.DefaultValueSql = "now()", _ => { }), true },
+        { "alter changes column type", Alter(old => old.ColumnType = "text", alter => alter.ColumnType = "integer"), true },
+        { "alter changes clr type", Alter(_ => { }, alter => alter.ClrType = typeof(int)), true },
+        { "alter shrinks max length", Alter(old => old.MaxLength = 200, alter => alter.MaxLength = 100), true },
+        { "alter grows max length", Alter(old => old.MaxLength = 100, alter => alter.MaxLength = 200), false },
+        { "alter sets a column type the old column left unset", Alter(_ => { }, alter => alter.ColumnType = "text"), false },
+    };
+
+    [Theory]
+    [MemberData(nameof(Cases))]
+    public void Breaks_FlagsOnlyChangesThePreviousReleaseCannotRunOn(string name, MigrationOperation operation, bool expected)
+    {
+        Assert.True(expected == Breaks(operation), name);
+    }
+
+    private static AlterColumnOperation Alter(Action<ColumnOperation> old, Action<AlterColumnOperation> alter)
+    {
+        var oldColumn = new AddColumnOperation { Name = "C", Table = "T", ClrType = typeof(string), IsNullable = false };
+        old(oldColumn);
+        var operation = new AlterColumnOperation
+        {
+            Name = "C",
+            Table = "T",
+            ClrType = typeof(string),
+            IsNullable = oldColumn.IsNullable,
+            OldColumn = oldColumn,
+        };
+        alter(operation);
+        return operation;
     }
 
     private static bool Breaks(MigrationOperation operation) => operation switch
@@ -49,10 +101,15 @@ public class MigrationSafetyTests
             or RenameIndexOperation or DropIndexOperation or DropPrimaryKeyOperation
             or DropUniqueConstraintOperation or AddCheckConstraintOperation or SqlOperation => true,
         AddColumnOperation add => !add.IsNullable && add.DefaultValue is null && add.DefaultValueSql is null && add.ComputedColumnSql is null,
-        AlterColumnOperation alter => (alter.OldColumn.IsNullable && !alter.IsNullable)
-            || alter.ClrType != alter.OldColumn.ClrType
-            || alter.ColumnType != alter.OldColumn.ColumnType
-            || (alter.MaxLength is { } max && (alter.OldColumn.MaxLength is not { } oldMax || max < oldMax)),
+        AlterColumnOperation alter => Narrows(alter, alter.OldColumn),
         _ => false
     };
+
+    private static bool Narrows(AlterColumnOperation alter, ColumnOperation old) =>
+        (old.IsNullable && !alter.IsNullable)
+        || (!alter.IsNullable && old.DefaultValue is not null && alter.DefaultValue is null)
+        || (!alter.IsNullable && old.DefaultValueSql is not null && alter.DefaultValueSql is null)
+        || (old.ClrType is not null && alter.ClrType is not null && alter.ClrType != old.ClrType)
+        || (old.ColumnType is not null && alter.ColumnType is not null && alter.ColumnType != old.ColumnType)
+        || (alter.MaxLength is { } max && (old.MaxLength is not { } oldMax || max < oldMax));
 }
