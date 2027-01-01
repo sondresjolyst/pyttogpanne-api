@@ -138,13 +138,7 @@ namespace pyttogpanne_api
             {
                 var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
 
-                if (await context.AppSettings.FindAsync(1) == null)
-                {
-                    context.AppSettings.Add(new AppSettings());
-                    await context.SaveChangesAsync();
-                }
-
-                await SeedData.EnsureRecipeCategoriesAsync(context);
+                await SeedData.EnsureAsync(context);
                 await app.Services.SeedAppKitLegalPagesAsync<ApplicationDbContext>(LegalSeedText.All);
                 await app.Services.SeedAppKitFirstAdminAsync<User>(app.Configuration, u => new User { FirstName = u.FirstName, LastName = u.LastName });
 
