@@ -58,6 +58,14 @@ public class MigrationSafetyTests
     public static TheoryData<string, MigrationOperation, bool> Cases() => new()
     {
         { "drop table", new DropTableOperation { Name = "T" }, true },
+        { "drop column", new DropColumnOperation { Name = "C", Table = "T" }, true },
+        { "drop index", new DropIndexOperation { Name = "IX", Table = "T" }, true },
+        { "drop primary key", new DropPrimaryKeyOperation { Name = "PK", Table = "T" }, true },
+        { "drop unique constraint", new DropUniqueConstraintOperation { Name = "AK", Table = "T" }, true },
+        { "rename table", new RenameTableOperation { Name = "T", NewName = "U" }, true },
+        { "rename column", new RenameColumnOperation { Name = "C", Table = "T", NewName = "D" }, true },
+        { "rename index", new RenameIndexOperation { Name = "IX", Table = "T", NewName = "IX2" }, true },
+        { "add check constraint", new AddCheckConstraintOperation { Name = "CK", Table = "T", Sql = "x > 0" }, true },
         { "sql", new SqlOperation { Sql = "UPDATE t SET x = 1" }, true },
         { "not null add without default", new AddColumnOperation { Name = "C", Table = "T", ClrType = typeof(string), IsNullable = false }, true },
         { "not null add with default", new AddColumnOperation { Name = "C", Table = "T", ClrType = typeof(string), IsNullable = false, DefaultValue = "" }, false },
