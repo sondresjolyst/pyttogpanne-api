@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.3](https://github.com/sondresjolyst/pyttogpanne-api/compare/v1.5.2...v1.5.3) (2027-01-01)
+
+
+### Bug Fixes
+
+* **images:** move to Storage.Images 3.0.0 with unique rendition index ([#133](https://github.com/sondresjolyst/pyttogpanne-api/issues/133)) ([c3a1729](https://github.com/sondresjolyst/pyttogpanne-api/commit/c3a17293b5d24c112f763beb775ff43ce349b455))
+
 ## [1.5.2](https://github.com/sondresjolyst/pyttogpanne-api/compare/v1.5.1...v1.5.2) (2027-01-01)
 
 
