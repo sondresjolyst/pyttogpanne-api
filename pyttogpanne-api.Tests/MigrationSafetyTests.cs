@@ -25,7 +25,12 @@ public class MigrationSafetyTests
     // During a deploy the old pod still serves on the new schema, so a change it cannot read or write
     // breaks it. Such a change goes in two releases: expand first, then contract or backfill once no
     // running pod needs the old shape. Only that contract or backfill migration belongs here.
-    private static readonly HashSet<string> AllowedContractMigrations = [];
+    private static readonly HashSet<string> AllowedContractMigrations =
+    [
+        // Deletes repeated renditions and swaps the image index for a unique one led by the same column.
+        // The previous release catches a failed rendition write and serves a stand-in rendition or the original.
+        "20270101091749_UniqueContentImageVariantWidth",
+    ];
 
     private static List<(string Id, Migration Migration)> Migrations() =>
         typeof(ApplicationDbContext).Assembly.GetTypes()
