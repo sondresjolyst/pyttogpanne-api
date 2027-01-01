@@ -1,0 +1,46 @@
+using Microsoft.EntityFrameworkCore.Migrations;
+
+#nullable disable
+
+namespace pyttogpanne_api.Migrations;
+
+/// <inheritdoc />
+public partial class UniqueContentImageVariantWidth : Migration
+{
+    /// <inheritdoc />
+    protected override void Up(MigrationBuilder migrationBuilder)
+    {
+        // Rows that repeat an image and width would make the unique index fail. The lock holds until the
+        // migration commits, so a running pod cannot add a repeat before the index exists. It is the lock
+        // the index drop takes, so a weaker one would be upgraded later and could deadlock with a running pod.
+        migrationBuilder.Sql("""
+            LOCK TABLE "ContentImageVariants" IN ACCESS EXCLUSIVE MODE;
+            DELETE FROM "ContentImageVariants" a
+            USING "ContentImageVariants" b
+            WHERE a."ContentImageId" = b."ContentImageId" AND a."Width" = b."Width" AND a."Id" > b."Id";
+            """);
+
+        migrationBuilder.DropIndex(
+            name: "IX_ContentImageVariants_ContentImageId",
+            table: "ContentImageVariants");
+
+        migrationBuilder.CreateIndex(
+            name: "IX_ContentImageVariants_ContentImageId_Width",
+            table: "ContentImageVariants",
+            columns: new[] { "ContentImageId", "Width" },
+            unique: true);
+    }
+
+    /// <inheritdoc />
+    protected override void Down(MigrationBuilder migrationBuilder)
+    {
+        migrationBuilder.DropIndex(
+            name: "IX_ContentImageVariants_ContentImageId_Width",
+            table: "ContentImageVariants");
+
+        migrationBuilder.CreateIndex(
+            name: "IX_ContentImageVariants_ContentImageId",
+            table: "ContentImageVariants",
+            column: "ContentImageId");
+    }
+}
