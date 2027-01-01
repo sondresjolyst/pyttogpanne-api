@@ -10,7 +10,7 @@ namespace pyttogpanne_api.Infrastructure
     public static class SeedData
     {
         private const string NpgsqlProvider = "Npgsql.EntityFrameworkCore.PostgreSQL";
-        private const long SeedLockKey = 0x5059_5454_5345_4544;
+        internal const long SeedLockKey = 0x5059_5454_5345_4544;
 
         private static readonly (string Key, int SortOrder, string Name)[] Categories =
         [
