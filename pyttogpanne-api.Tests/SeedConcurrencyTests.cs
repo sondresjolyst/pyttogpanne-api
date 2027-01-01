@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using pyttogpanne_api.Infrastructure;
+using pyttogpanne_api.Models;
 using Xunit;
 
 namespace pyttogpanne_api.Tests;
@@ -13,14 +14,14 @@ public class SeedConcurrencyTests(PostgresDatabase postgres)
         var ct = TestContext.Current.CancellationToken;
         await using var check = await postgres.NewContextAsync();
         await using var holder = postgres.NewContextOn(check);
-        await using var seeder = postgres.NewContextOn(check);
+        var seederName = $"seed-{Guid.NewGuid():N}";
+        await using var seeder = postgres.NewContextOn(check, seederName);
 
         await using var held = await holder.Database.BeginTransactionAsync(ct);
         await holder.Database.ExecuteSqlAsync($"SELECT pg_advisory_xact_lock({SeedData.SeedLockKey})", ct);
 
         var seed = SeedData.EnsureAsync(seeder, ct);
-        await Task.Delay(500, ct);
-        Assert.False(seed.IsCompleted);
+        await WaitForLockWaitAsync(check, seederName, seed, ct);
 
         await held.CommitAsync(ct);
         await seed.WaitAsync(TimeSpan.FromSeconds(10), ct);
@@ -53,5 +54,21 @@ public class SeedConcurrencyTests(PostgresDatabase postgres)
 
         Assert.Equal(1, await first.AppSettings.CountAsync(ct));
         Assert.Equal(9, await first.RecipeCategories.CountAsync(ct));
+    }
+
+    private static async Task WaitForLockWaitAsync(ApplicationDbContext db, string applicationName, Task seed, CancellationToken ct)
+    {
+        var deadline = DateTime.UtcNow.AddSeconds(10);
+        while (DateTime.UtcNow < deadline)
+        {
+            Assert.False(seed.IsCompleted, "The seed finished while another connection held the seed lock.");
+            var waiting = await db.Database
+                .SqlQuery<int>($"SELECT count(*)::int AS \"Value\" FROM pg_stat_activity WHERE application_name = {applicationName} AND wait_event_type = 'Lock'")
+                .SingleAsync(ct);
+            if (waiting == 1)
+                return;
+            await Task.Delay(20, ct);
+        }
+        Assert.Fail("The seed never waited on the seed lock.");
     }
 }
