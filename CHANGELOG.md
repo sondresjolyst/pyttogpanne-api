@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.5](https://github.com/sondresjolyst/pyttogpanne-api/compare/v1.5.4...v1.5.5) (2027-01-02)
+
+
+### Dependencies
+
+* **nuget:** bump SjolystInnovation.AppKit.Hosting to 2.0.3 ([#139](https://github.com/sondresjolyst/pyttogpanne-api/issues/139)) ([a854ac2](https://github.com/sondresjolyst/pyttogpanne-api/commit/a854ac2fd571add6318aef8598bd527d187226cd))
+
 ## [1.5.4](https://github.com/sondresjolyst/pyttogpanne-api/compare/v1.5.3...v1.5.4) (2027-01-01)
 
 
